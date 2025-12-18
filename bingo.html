@@ -1,0 +1,306 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>BINGO English Learning Game</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            text-align: center;
+            background-color: #f0f0f0;
+        }
+        h1 {
+            color: #333;
+        }
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(5, 100px);
+            grid-template-rows: repeat(5, 100px);
+            gap: 5px;
+            margin: 20px auto;
+            width: 525px;
+        }
+        .cell {
+            background-color: #4CAF50;
+            color: white;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 24px;
+            cursor: pointer;
+            border-radius: 5px;
+        }
+        .cell.open {
+            background-color: #2196F3;
+            font-size: 36px; /* Ukuran lebih besar untuk bintang */
+        }
+        .modal {
+            display: none;
+            position: fixed;
+            z-index: 1;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0,0,0,0.4);
+        }
+        .modal-content {
+            background-color: #fefefe;
+            margin: 15% auto;
+            padding: 20px;
+            border: 1px solid #888;
+            width: 80%;
+            max-width: 500px;
+            border-radius: 5px;
+            text-align: center;
+        }
+        .modal-content input {
+            width: 100%;
+            padding: 10px;
+            margin: 10px 0;
+        }
+        .modal-content button {
+            padding: 10px 20px;
+            background-color: #4CAF50;
+            color: white;
+            border: none;
+            cursor: pointer;
+        }
+        .modal-content button:hover {
+            background-color: #45a049;
+        }
+        #winner {
+            display: none;
+            color: red;
+            font-size: 24px;
+            margin-top: 20px;
+        }
+        #bingoModal .modal-content {
+            font-size: 48px;
+            color: #FFD700;
+        }
+        .footer {
+            margin-top: 20px;
+            font-size: 14px;
+            color: #333;
+        }
+        .footer a {
+            color: #007BFF;
+            text-decoration: none;
+        }
+        .footer a:hover {
+            text-decoration: underline;
+        }
+        /* Styling untuk guidebook modal */
+        #guidebookModal .modal-content {
+            max-width: 800px;
+            text-align: left;
+            font-family: Arial, sans-serif;
+            line-height: 1.6;
+            background: white;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 0 10px rgba(0,0,0,0.1);
+            margin: 5% auto; /* Diubah dari 15% ke 5% agar modal muncul lebih atas */
+        }
+        #guidebookModal h1 {
+            text-align: center;
+            color: #007bff;
+        }
+        #guidebookModal h2 {
+            color: #0056b3;
+        }
+        #guidebookModal ul {
+            list-style-type: decimal;
+            margin-left: 20px;
+        }
+    </style>
+</head>
+<body>
+    <h1>BINGO English Learning Game</h1>
+    <p>Click on a cell to answer a question. Get 5 in a row (horizontal, vertical, or diagonal) to win!</p>
+    <div class="grid" id="bingoGrid"></div>
+    <div id="winner">Congratulations! You won!</div>
+
+    <div id="questionModal" class="modal">
+        <div class="modal-content">
+            <span id="closeModal" style="float:right; cursor:pointer;">&times;</span>
+            <h2>Question</h2>
+            <p id="questionText"></p>
+            <input type="text" id="answerInput" placeholder="Your answer">
+            <button id="submitAnswer">Submit</button>
+        </div>
+    </div>
+
+    <div id="bingoModal" class="modal">
+        <div class="modal-content">
+            <h2>BINGO!</h2>
+            <p>Congratulations! You got 5 in a row!</p>
+            <button id="closeBingoModal">Close</button>
+        </div>
+    </div>
+
+    <!-- Modal untuk Guidebook -->
+    <div id="guidebookModal" class="modal">
+        <div class="modal-content">
+            <span id="closeGuidebookModal" style="float:right; cursor:pointer;">&times;</span>
+            <h1>GUIDEBOOK</h1>
+            
+            <h2>DESCRIPTION</h2>
+            <p>Bingo is a very popular and easy-to-play game of chance. The goal is simple: be the first to mark or cross off the sequence of numbers called out on your card. However, in this game, Bingo doesn't involve numbers, but questions to be answered. Teachers can use this app to support student learning, preventing boredom and leveraging technology. We designed this app to be accessible offline.</p>
+            
+            <h2>BINGO SYSTEMATIC GUIDE</h2>
+            <ol>
+                <li>There is a time limit that can be determined by the teacher to answer the questions in the Bingo box.</li>
+                <li>The material in the box is narrative text.</li>
+                <li>The answer must have only one word, no capital letters, no commas, no space, and without dots.</li>
+                <li>Every time you successfully answer a question, a star emoticon will appear as a sign that your answer is correct.</li>
+                <li>If a student succeeds in getting 5 star emoticons in sequence (diagonal, horizontal, or vertical), then the student is declared the winner of the game with the word "BINGO" appearing on the screen.</li>
+            </ol>
+        </div>
+    </div>
+
+    <audio id="clapSound" preload="auto">
+        <source src="https://www.soundjay.com/misc/sounds/clap.mp3" type="audio/mpeg">
+        <!-- Ganti dengan URL backsound claps yang sesuai jika diperlukan -->
+    </audio>
+
+    <div class="footer">
+        <p>&copy; Amy Pratiwi, Tisa Anitya, Erli Andini, Yasmiasih, Mr. Hery Santosa</p>
+        <p>Guidebook <a href="#" id="openGuidebook">Click here</a></p>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+    <script>
+        const questions = [
+            { q: "What is the main purpose of a narrative text?", a: "entertain" },
+            { q: "What kind of text is 'Malin Kundang'?", a: "legend" },
+            { q: "What kind of text is 'I Siap Selem'?", a: "fable" },
+            { q: "What is the problem in a story called?", a: "complication" },
+            { q: "What do we call the highest point of conflict?", a: "climax" },
+            { q: "Which part shows how the problem is solved?", a: "resolution" },
+            { q: "What is the final part of a narrative text called?", a: "reorientation" },
+            { q: "What do we call the people in the story?", a: "characters" },
+            { q: "Where does the story usually take place?", a: "setting" },
+            { q: "When does the story happen?", a: "time" },
+            { q: "What tense is commonly used in narrative text?", a: "past" },
+            { q: "What do we call the main character?", a: "protagonist" }, // Simplified
+            { q: "What kind of text is 'Sangkuriang'?", a: "legend" },
+            { q: "What is the moral value of the story called?", a: "moral" },
+            { q: "What type of text tells a story to entertain readers?", a: "narrative" },
+            { q: "What do we call the series of events in a story?", a: "plot" },
+            { q: "What is a traditional story passed down orally called?", a: "legend" },
+            { q: "What do we call a story with animals as characters?", a: "fable" },
+            { q: "What kind of text is Snow White?", a: "fairytale" },
+            { q: "What kind of story uses animals as main characters?", a: "fable" },
+            { q: "What do we call the ending that gives a lesson?", a: "moral" },
+            { q: "What is the complication followed by events called?", a: "plot" },
+            { q: "What kind of text is Cinderella?", a: "fairytale" },
+            { q: "What is the message learned from the story called?", a: "moral" },
+            { q: "What kind of text is The Legend of Toba Lake?", a: "legend" }
+        ];
+
+        const grid = document.getElementById('bingoGrid');
+        const modal = document.getElementById('questionModal');
+        const bingoModal = document.getElementById('bingoModal');
+        const guidebookModal = document.getElementById('guidebookModal');
+        const questionText = document.getElementById('questionText');
+        const answerInput = document.getElementById('answerInput');
+        const submitBtn = document.getElementById('submitAnswer');
+        const closeModal = document.getElementById('closeModal');
+        const closeBingoModal = document.getElementById('closeBingoModal');
+        const closeGuidebookModal = document.getElementById('closeGuidebookModal');
+        const openGuidebook = document.getElementById('openGuidebook');
+        const winnerDiv = document.getElementById('winner');
+        const clapSound = document.getElementById('clapSound');
+
+        let currentCell = null;
+        let openedCells = Array(25).fill(false);
+
+        // Create grid
+        for (let i = 0; i < 25; i++) {
+            const cell = document.createElement('div');
+            cell.classList.add('cell');
+            cell.textContent = '?';
+            cell.dataset.index = i;
+            cell.addEventListener('click', () => openQuestion(i));
+            grid.appendChild(cell);
+        }
+
+        function openQuestion(index) {
+            if (openedCells[index]) return;
+            currentCell = index;
+            questionText.textContent = questions[index].q;
+            answerInput.value = '';
+            modal.style.display = 'block';
+        }
+
+        submitBtn.addEventListener('click', () => {
+            const answer = answerInput.value.trim().toLowerCase();
+            const correct = questions[currentCell].a.toLowerCase();
+            if (answer === correct) {
+                openedCells[currentCell] = true;
+                const cell = grid.children[currentCell];
+                cell.classList.add('open');
+                cell.innerHTML = '⭐'; // Ubah menjadi gambar bintang
+                checkBingo();
+            } else {
+                alert('Incorrect answer. Try again!');
+            }
+            modal.style.display = 'none';
+        });
+
+        closeModal.addEventListener('click', () => {
+            modal.style.display = 'none';
+        });
+
+        closeBingoModal.addEventListener('click', () => {
+            bingoModal.style.display = 'none';
+        });
+
+        // Event listener untuk membuka guidebook modal
+        openGuidebook.addEventListener('click', (e) => {
+            e.preventDefault();
+            guidebookModal.style.display = 'block';
+        });
+
+        closeGuidebookModal.addEventListener('click', () => {
+            guidebookModal.style.display = 'none';
+        });
+
+        function checkBingo() {
+            // Periksa baris (horizontal)
+            for (let row = 0; row < 5; row++) {
+                if (openedCells.slice(row * 5, (row + 1) * 5).every(cell => cell)) {
+                    showBingo();
+                    return;
+                }
+            }
+            // Periksa kolom (vertikal)
+            for (let col = 0; col < 5; col++) {
+                if ([0,1,2,3,4].every(row => openedCells[row * 5 + col])) {
+                    showBingo();
+                    return;
+                }
+            }
+            // Periksa diagonal utama (kiri atas ke kanan bawah)
+            if ([0,6,12,18,24].every(index => openedCells[index])) {
+                showBingo();
+                return;
+            }
+            // Periksa diagonal lainnya (kanan atas ke kiri bawah)
+            if ([4,8,12,16,20].every(index => openedCells[index])) {
+                showBingo();
+                return;
+            }
+        }
+
+        function showBingo() {
+            bingoModal.style.display = 'block';
+            clapSound.play(); // Mainkan backsound claps
+            confetti(); // Efek confetti
+        }
+    </script>
+</body>
+</html>
